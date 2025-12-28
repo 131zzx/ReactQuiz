@@ -1,25 +1,32 @@
-import logo from './logo.svg';
-import './App.css';
+import React, { useState, useEffect } from 'react'
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
+import Login from './pages/Login'
+import AdminLayout from './components/AdminLayout'
+import UserView from './pages/UserView'
+import QuestionView from './pages/QuestionView'
 
-function App() {
+export default function App() {
+  const [isLogin, setIsLogin] = useState(() => localStorage.getItem('isLogin') === 'true')
+
+  useEffect(() => {
+    if (isLogin) localStorage.setItem('isLogin', 'true')
+    else localStorage.removeItem('isLogin')
+  }, [isLogin])
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
+    <Router>
+      <Routes>
+        <Route path="/login" element={<Login onLogin={() => setIsLogin(true)} />} />
+        <Route
+          path="/"
+          element={isLogin ? <AdminLayout onLogout={() => setIsLogin(false)} /> : <Navigate to="/login" replace />}
         >
-          Learn React
-        </a>
-      </header>
-    </div>
-  );
+          <Route index element={<Navigate to="/user" replace />} />
+          <Route path="user" element={<UserView />} />
+          <Route path="question" element={<QuestionView />} />
+        </Route>
+        <Route path="*" element={<Navigate to={isLogin ? '/user' : '/login'} replace />} />
+      </Routes>
+    </Router>
+  )
 }
-
-export default App;
